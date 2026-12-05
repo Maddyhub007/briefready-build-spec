@@ -8,4 +8,5 @@ describe('rules analysis', () => {
   it('does not invent a deadline from a bare date', () => expect(analyseRules('Our company started June 15, 2020').some(p => p.field === 'deadline')).toBe(false))
   it('keeps missing decisions and does not promote vague terms into the brief', () => { const state = buildAnalysis('A modern website quickly'); expect(state.brief.style).toBe('To be confirmed'); expect(state.brief.deadline).toBe('To be confirmed'); expect(state.points.some(p => p.label === 'missing' && p.field === 'pages')).toBe(true) })
   it('uses type-specific packs after an override', () => expect(buildAnalysis('A project', [], 'video').points.some(p => p.label === 'missing' && p.field === 'length')).toBe(true))
+  it('does not promote ambiguous AI quotes into confirmed fields', () => { const state = buildAnalysis('A modern website', [{ id: 'ai-1', label: 'confirmed', field: 'style', quote: 'modern', source: 'ai' }]); expect(state.brief.style).toBe('To be confirmed'); expect(state.points.some(p => p.label === 'confirmed' && p.field === 'style')).toBe(false) })
 })

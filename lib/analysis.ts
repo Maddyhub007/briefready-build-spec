@@ -6,7 +6,9 @@ import type { AnalysisState, Brief, Point, ProjectType } from './types'
 export const emptyBrief: Brief = { projectType: 'To be confirmed', pages: 'To be confirmed', features: 'To be confirmed', style: 'To be confirmed', content: 'To be confirmed', deadline: 'To be confirmed', doneWhen: 'To be confirmed' }
 
 export function buildAnalysis(originalText: string, aiPoints: Point[] = [], projectType: ProjectType = detectProjectType(originalText), aiUnavailable = false): AnalysisState {
-  const verified = verifyPoints(originalText, [...analyseRules(originalText), ...aiPoints])
+  const ambiguous = /\b(?:something\s+like|user[ -]friendly|modern|simple|clean|quickly|quick|asap|nice|professional|etc|soon|attractive|good)\b/i
+  const safeAiPoints = aiPoints.filter(point => point.label === 'confirmed' && point.quote && !ambiguous.test(point.quote))
+  const verified = verifyPoints(originalText, [...analyseRules(originalText), ...safeAiPoints])
   const seen = new Set<string>()
   const points = verified.filter(point => {
     const key = `${point.label}:${point.field}:${normalizeQuote(point.quote ?? '')}`
