@@ -4,7 +4,7 @@ import { buildAnalysis } from '@/lib/analysis'
 import type { Point } from '@/lib/types'
 
 export const runtime = 'nodejs'
-const requestSchema = z.object({ text: z.string().trim().min(1).max(3000) })
+const requestSchema = z.object({ text: z.string().trim().min(1).max(3000), aiOnly: z.boolean().optional() })
 const responseSchema = z.object({ points: z.array(z.object({ field: z.enum(['pages', 'features', 'style', 'content', 'deadline', 'doneWhen', 'hosting', 'revisions', 'deliverables', 'budget', 'constraints', 'responsibilities', 'platform', 'format', 'audience', 'length']), quote: z.string().min(1).max(1000) })).max(30) })
 const requests = new Map<string, { count: number; reset: number }>()
 function limited(key: string) {
@@ -41,5 +41,5 @@ export async function POST(request: Request) {
   } catch {
     aiUnavailable = true
   }
-  return Response.json(buildAnalysis(text, aiPoints, undefined, aiUnavailable), { headers: { 'Cache-Control': 'no-store' } })
+  return Response.json(parsed.data.aiOnly ? { aiPoints, aiUnavailable } : buildAnalysis(text, aiPoints, undefined, aiUnavailable), { headers: { 'Cache-Control': 'no-store' } })
 }
