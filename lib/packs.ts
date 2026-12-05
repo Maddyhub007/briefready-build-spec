@@ -21,4 +21,12 @@ export const packs: Record<ProjectType, Decision[]> = {
   'content writing': [deadline, length, audience, content, style, done, revisions],
   other: [deadline, features, content, style, done, revisions],
 }
+export const briefFields: Record<ProjectType, Field[]> = {
+  website: ['pages', 'features', 'style', 'content', 'deadline', 'doneWhen'],
+  'mobile app': ['platform', 'features', 'style', 'content', 'deadline', 'revisions', 'doneWhen'],
+  'logo/design': ['format', 'audience', 'style', 'content', 'deadline', 'revisions', 'doneWhen'],
+  video: ['length', 'format', 'style', 'content', 'deadline', 'revisions', 'doneWhen'],
+  'content writing': ['length', 'audience', 'style', 'content', 'deadline', 'revisions', 'doneWhen'],
+  other: ['features', 'style', 'content', 'deadline', 'revisions', 'doneWhen'],
+}
 export const projectTypes: ProjectType[] = ['website', 'mobile app', 'logo/design', 'video', 'content writing', 'other']
