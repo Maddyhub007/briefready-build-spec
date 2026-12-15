@@ -28,6 +28,7 @@ export async function POST(request: Request) {
   const text = parsed.data.text
   let aiPoints: Point[] = []
   let aiUnavailable = false
+  let aiIssue: 'billing' | 'unavailable' | undefined
   try {
     const result = await generateText({
       model: process.env.BRIEFREADY_AI_MODEL || 'openai/gpt-5.4-mini',
@@ -38,8 +39,10 @@ export async function POST(request: Request) {
       maxRetries: 0,
     })
     aiPoints = result.output.points.map((point, index) => ({ id: `ai-${index}`, label: 'confirmed', field: point.field, quote: point.quote, reason: 'The request explicitly mentions this detail; check its context.', source: 'ai' }))
-  } catch {
+  } catch (error) {
     aiUnavailable = true
+    aiIssue = error instanceof Error && /add a credit card|payment method|billing/i.test(error.message) ? 'billing' : 'unavailable'
   }
-  return Response.json(parsed.data.aiOnly ? { aiPoints, aiUnavailable } : buildAnalysis(text, aiPoints, undefined, aiUnavailable), { headers: { 'Cache-Control': 'no-store' } })
+  const analysis = buildAnalysis(text, aiPoints, undefined, aiUnavailable)
+  return Response.json(parsed.data.aiOnly ? { aiPoints, aiUnavailable, aiIssue } : { ...analysis, aiIssue }, { headers: { 'Cache-Control': 'no-store' } })
 }
