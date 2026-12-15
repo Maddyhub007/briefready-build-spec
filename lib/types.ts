@@ -4,4 +4,4 @@ export type Point = { id: string; label: 'confirmed' | 'unclear' | 'missing'; fi
 export type Brief = Record<'projectType' | 'pages' | 'features' | 'style' | 'content' | 'deadline' | 'doneWhen', string> & Partial<Record<Field, string>>
 export type ChecklistItem = { id: string; text: string; checked: boolean }
 export type Question = { id: string; text: string; priority: number }
-export type AnalysisState = { originalText: string; replies: string[]; points: Point[]; brief: Brief; checklist: ChecklistItem[]; questions: Question[]; projectType: ProjectType; aiUnavailable: boolean; quoteVerification?: { verified: number; total: number } }
+export type AnalysisState = { originalText: string; replies: string[]; points: Point[]; brief: Brief; checklist: ChecklistItem[]; questions: Question[]; projectType: ProjectType; aiUnavailable: boolean; aiIssue?: 'billing' | 'unavailable'; quoteVerification?: { verified: number; total: number } }
